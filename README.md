@@ -15,9 +15,15 @@ A prototype of an AI assistant that helps Vaulta customers change an upcoming au
 | `prototype/vaulta-deposit-assistant-artifact-demo.html` | Same page plus a scripted fallback, so it also runs in a plain browser tab |
 | `evals/` | Eval dry run (2026-12-14) and the judge patch |
 
+## Code
+
+https://github.com/MayElazar/vaulta-deposit-assistant (this repo: PRD, prototype pages, eval files).
+
 ## Live prototype
 
-https://claude.ai/artifact/Y2cwSkLnNNpnqgyEum6pSP (open it signed in to claude.ai; it runs on the viewer's own Claude account, no API key).
+- **On claude.ai (real Claude):** https://claude.ai/artifact/Y2cwSkLnNNpnqgyEum6pSP (open it signed in to claude.ai; it runs on the viewer's own Claude account, no API key).
+- **On GitHub Pages, scripted demo (works in any browser):** https://mayelazar.github.io/vaulta-deposit-assistant/prototype/vaulta-deposit-assistant-artifact-demo.html
+- **On GitHub Pages, artifact file as-is:** https://mayelazar.github.io/vaulta-deposit-assistant/prototype/vaulta-deposit-assistant-artifact.html (the AI parts need Claude, so outside claude.ai use the demo link above).
 
 ## Running the files
 
