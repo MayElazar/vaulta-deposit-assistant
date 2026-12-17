@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vaulta Deposit Assistant prototype</title>
+<title>Vaulta · Deposits</title>
 <meta name="claude:search" content="A clickable phone-app prototype of a savings app's deposit assistant. A tester picks a customer persona and a situation, gets a warning before a recurring deposit that may fail, and can lower, skip or move it, or ask an AI assistant in their own words. A team view holds a support inbox with AI-drafted replies, an event log and an eval runner with an AI judge.">
 <style>
 :root{color-scheme:light dark;
@@ -93,10 +93,18 @@ details summary{cursor:pointer;font-weight:600}
 .dialog .card{max-width:360px;width:100%}
 </style>
 <div class="phone" id="phone">
-  <header class="topbar">
+  <style>:root{color-scheme:light;--bg:white;--card:#f2f4f4;--brand:#101510;--brand-ink:#fff;--brand-soft:#ddffd7;--ink:#05080f;--radius:24px;--line:#e6e9ea;--muted:#59606a;--lime:#8cf779;--warn-soft:#fff2da;--warn:#723d0b;--outer:#e5eae7}
+body{background:radial-gradient(ellipse at 25% 0,#e3f2db,transparent 56%),#e1e6e4;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}
+.phone{max-width:435px}.phone:not(.wide){border-radius:34px}.topbar{background:white;border:none;padding:12px 18px 3px}.brand{display:flex;align-items:center;gap:7px;letter-spacing:-1.3px;font-size:26px}.brand svg{width:31px}.icon-btn{background:var(--card);border-radius:50%;width:40px;height:40px}.session{color:var(--muted);font-size:13px;text-decoration:none;padding:10px}.menu-wrap{z-index:20}.menu{background:white}.menu a:hover{background:var(--card)}.proto-label{border:0;font-size:11px;padding:3px 0}.btn,.chip,.choice,.card{border-radius:18px}.btn.primary,.chip[aria-pressed=true],.choice[aria-pressed=true]{background:var(--lime);color:#05080f;border-color:transparent;box-shadow:none}.choice[aria-pressed=true] .muted{color:#224220}.choice{padding:10px 15px}.choice .name{font-size:15px}.btn:hover,.choice:hover,.quick a:hover,.icon-btn:hover{filter:brightness(.96)}.banner,.card{border:none!important;border-radius:23px}.banner.ok{color:#164923}.phone:not(.wide) main{gap:12px;padding:10px 12px 16px;scrollbar-width:none}.phone:not(.wide) h1{letter-spacing:-1px;font-size:28px}.phone:not(.wide) h2{letter-spacing:-.65px;font-size:20px}
+.hero,.notice{position:relative;isolation:isolate;overflow:hidden;border-radius:31px;padding:21px 23px}.hero{background:#04070e;color:white;min-height:205px}.phone .hero h1{font-size:17px!important;letter-spacing:-.3px!important;color:#d9dce1;font-weight:450;margin:2px 0 16px}.bigcash{font-size:52px;font-weight:500;line-height:1.12;letter-spacing:-2px}.bigcash span{color:#949aa5}.pill,.eyebrow{display:inline-flex;align-items:center;gap:4px;background:var(--lime);color:#04070e;border-radius:24px;padding:7px 11px;font-size:13px;font-weight:550;margin-top:12px}.graph{position:absolute;bottom:-10%;right:-3%;width:80%;height:58%;z-index:-1}.cut{position:absolute;right:0;top:0;background:white;padding:0 0 8px 8px;display:flex;gap:7px;border-bottom-left-radius:25px}.cut:before,.cut:after{content:'';position:absolute;width:24px;height:24px;border-radius:0 100% 0 0;box-shadow:8px -8px white}.cut:before{right:100%;top:0}.cut:after{right:0;top:100%}.cut a{display:grid;place-items:center;background:#04070e;color:white;border-radius:16px;width:45px;height:45px}
+.notice{background:var(--card)}.eyebrow{margin:0;background:#ffdfce;color:#773514;font-size:12px;padding:4px 10px}.phone .notice h2{font-size:32px!important;letter-spacing:-1.4px!important;line-height:1.1;margin:9px 0 6px}.notice p{max-width:58%;color:#444b55;line-height:1.3;font-size:15px}.coins{position:absolute;width:45%;right:-18px;bottom:-23px;transform:rotate(-15deg);z-index:-1}.action,.planhead a,.quick a,#dock a{display:flex;align-items:center;gap:8px;color:inherit;font-weight:550;text-decoration:none}.action{display:inline-flex;background:#04070e;color:white;padding:12px 17px;border-radius:17px;font-size:14px;margin-top:15px}.action svg{color:var(--lime)}.planhead,.twins{display:flex;align-items:center;justify-content:space-between;gap:10px}.planhead{margin:3px 7px 0}.planhead a{font-size:14px;padding:7px 0}.twins{align-items:stretch}.twins>div{background:var(--card);padding:16px 18px;border-radius:26px;flex:1;display:grid;align-content:start}.twins b{font-size:26px;letter-spacing:-1px;font-weight:550}.twins span{color:var(--muted);font-size:14px}.twins i{display:grid;place-items:center;background:#b4ffa4;width:34px;height:34px;border-radius:12px;margin-bottom:8px}.twins div+div i{background:#dbddff}.quick a{background:var(--card);padding:15px 19px;border-radius:21px;margin-bottom:7px;font-size:15px}.quick svg:last-child{margin-left:auto}#dock{display:flex;align-self:center;gap:3px;background:#04070e;border-radius:50px;padding:7px;margin:6px 0 14px;box-shadow:0 7px 19px #0002}#dock a{flex-direction:column;justify-content:center;color:#c1c7cf;font-size:11px;width:min(18vw,72px);height:51px;gap:2px;border-radius:32px}#dock .selected{background:var(--lime);color:black}.msg.user{background:#bcffad;color:#04070e}.msg.ai{border:none}.msg{padding:13px 15px;border-radius:20px}.toast{bottom:88px}input,select,textarea{border-radius:16px}.phone:not(.wide) main:not(:has(.hero)){padding:14px 18px 24px}
+@media(max-width:439px){.phone:not(.wide){border-radius:0;max-width:100%}#dock{margin-bottom:max(8px,env(safe-area-inset-bottom))}}
+@media(max-height:800px){.hero{min-height:174px}.hero,.notice{padding:16px 20px}.twins>div{padding:12px 15px}.bigcash{font-size:42px}.phone:not(.wide) main{gap:9px}}
+main:focus{outline:none}.phone:not(.wide) main:has(.hero)>.muted{text-align:center}.hero .graph{bottom:-2%;height:48%;width:72%}.hero .pill{font-size:12px}.session{font-weight:500}.menu-wrap .menu{max-height:65dvh;overflow:auto}
+</style><header class="topbar">
     <button class="icon-btn" id="back" aria-label="Back to home" hidden>‹</button>
-    <div class="brand">Vaulta</div>
-    <div class="menu-wrap">
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#090c10"/><path d="M6 10h8l7 14 6-14h8L24 31h-7Z" fill="#90fa77"/></svg>Vaulta</div>
+    <a class="session" href="#start">Switch profile</a><div class="menu-wrap">
       <button class="icon-btn" id="menu-btn" aria-label="Team view menu" aria-haspopup="true" aria-expanded="false">⋯</button>
       <div class="menu" id="menu" hidden>
         <div class="menu-label">Team view</div>
@@ -111,7 +119,7 @@ details summary{cursor:pointer;font-weight:600}
   </header>
   <div class="proto-label">Prototype v2 · simulated data</div>
   <main id="screen" tabindex="-1"><p class="muted">Loading…</p></main>
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <nav id="dock" aria-label="Main navigation"></nav><div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <div class="dialog" id="dialog" hidden></div>
 </div>
 <script>
@@ -754,13 +762,13 @@ const LS = {
 const EVENTS_PER_DOC = 250;
 const STORE = {
   mode: 'browser', // 'database' | 'browser' | 'memory'
-  data: LS.get('vaulta2.data') || seedData(),
-  events: LS.get('vaulta2.events') || [],
-  settings: Object.assign({ tier: 'quick', behavior: 'claude' }, LS.get('vaulta2.settings') || {}),
-  evalRun: LS.get('vaulta2.evals') || null,
+  data: LS.get('vaultaFresh.data') || seedData(),
+  events: LS.get('vaultaFresh.events') || [],
+  settings: Object.assign({ tier: 'quick', behavior: 'claude' }, LS.get('vaultaFresh.settings') || {}),
+  evalRun: LS.get('vaultaFresh.evals') || null,
   db: null, base: null, dirty: false, queue: Promise.resolve(), note: '',
   async init() {
-    if (!LS.set('vaulta2.probe', 1)) this.mode = 'memory';
+    if (!LS.set('vaultaFresh.probe', 1)) this.mode = 'memory';
     if (!window.claude) return;
     const [db, user] = await Promise.all([claude.use('db').catch(() => null), claude.use('user').catch(() => null)]);
     const id = user ? await user.id().catch(() => null) : null;
@@ -794,13 +802,13 @@ const STORE = {
   },
   save() {
     this.dirty = true;
-    LS.set('vaulta2.data', this.data); LS.set('vaulta2.settings', this.settings);
+    LS.set('vaultaFresh.data', this.data); LS.set('vaultaFresh.settings', this.settings);
     if (this.db) { const body = { data: JSON.parse(JSON.stringify(this.data)), settings: { ...this.settings }, saved_at: nowIso() }; this.write(() => this.db.doc(`${this.base}/state`).set(body)); }
   },
   addEvent(name, persona, screen, props = {}) {
     const ev = { id: this.events.length + 1, created_at: nowIso(), name, persona_id: persona || null, screen: screen || null, properties: JSON.stringify(props) };
     this.events.push(ev);
-    LS.set('vaulta2.events', this.events.slice(-3000));
+    LS.set('vaultaFresh.events', this.events.slice(-3000));
     if (this.db) {
       const n = Math.floor((this.events.length - 1) / EVENTS_PER_DOC);
       const items = this.events.slice(n * EVENTS_PER_DOC, (n + 1) * EVENTS_PER_DOC);
@@ -808,14 +816,14 @@ const STORE = {
     }
   },
   saveEvals() {
-    LS.set('vaulta2.evals', this.evalRun);
+    LS.set('vaultaFresh.evals', this.evalRun);
     if (this.db) { const run = this.evalRun ? JSON.parse(JSON.stringify(this.evalRun)) : null; this.write(() => this.db.doc(`${this.base}/evals`).set({ run, saved_at: nowIso() })); }
   },
   reset() {
     this.data = seedData();
     this.events = [];
     this.settings.behavior = 'claude';
-    LS.del('vaulta2.events');
+    LS.del('vaultaFresh.events');
     this.save();
     if (this.db) this.write(async () => {
       const evs = await this.db.collection(`${this.base}/lists/events`).get();
@@ -1053,10 +1061,10 @@ function ask(title, text, yes) {
   });
 }
 const SS = {
-  get(k) { try { const v = sessionStorage.getItem(k); if (v) return v; } catch { /* none */ } return LS.get(`vaulta2.session.${k}`); },
-  set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* none */ } LS.set(`vaulta2.session.${k}`, v); },
+  get(k) { try { const v = sessionStorage.getItem('fresh.'+k); if (v) return v; } catch { /* none */ } return LS.get(`vaultaFresh.session.${k}`); },
+  set(k, v) { try { sessionStorage.setItem('fresh.'+k, v); } catch { /* none */ } LS.set(`vaultaFresh.session.${k}`, v); },
 };
-const S = { persona: SS.get('persona'), scenario: SS.get('scenario'), data: null, proposal: null, returnTo: '#home', chat: [], lastCustomerText: '', ctl: null };
+const S = { persona: SS.get('persona') || 'priya', scenario: SS.get('scenario') || 'pre_pull', data: null, proposal: null, returnTo: '#home', chat: [], lastCustomerText: '', ctl: null };
 const ctx = () => ({ persona: S.persona, scenario: S.scenario });
 async function loadState() { S.data = await api(`/api/state?persona=${encodeURIComponent(S.persona)}&scenario=${encodeURIComponent(S.scenario)}`); return S.data; }
 const lastFailure = (d) => [...d.pulls].reverse().find((p) => p.status === 'failed');
@@ -1075,6 +1083,12 @@ function ruleError(r) {
 
 // ---------- customer screens ----------
 const screens = {};
+const paths={Home:'M3 10 12 3l9 7v10H3Z M9 20v-7h6v7',Plan:'M3 6h18v15H3Z M7 3v6M17 3v6M3 11h18M8 16h3',Ask:'M20 15a9 9 0 1 0-8 6l8 1-1-5Z M8 12h.1M12 12h.1M16 12h.1',Help:'M3 14v-2a9 9 0 0 1 18 0v5q0 4-7 4M3 12h4v6H4q-1 0-1-1ZM21 12h-4v6h4',bell:'M5 17h14l-1-4V9a6 6 0 0 0-12 0v4ZM10 20q2 3 4 0',eye:'M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0',chart:'M4 20V9M11 20V4M18 20v-7',arrow:'M5 12h14m-6-6 6 6-6 6',edit:'M4 16 16 4l4 4L8 20H4Z M13 7l4 4',close:'M6 6l12 12M18 6 6 18',up:'M5 19 19 5M6 5h13v13',down:'M19 5 5 19M5 6v13h13',warn:'M12 8v5m0 3h.1M12 2 1 21h22Z'}
+function icon(k,n=21){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'}
+
+const coins=`<svg class=coins viewBox="0 0 200 240" aria-hidden="true"><defs><linearGradient id=r><stop stop-color="#4d9919"/><stop offset=".13" stop-color="#bdff6c"/><stop offset=".31" stop-color="#83e62c"/><stop offset=".54" stop-color="#e1ff9c"/><stop offset=".77" stop-color="#69c317"/><stop offset="1" stop-color="#448315"/></linearGradient><linearGradient id=f x2=".7" y2="1"><stop stop-color="#efffcb"/><stop offset=".44" stop-color="#a9ff49"/><stop offset="1" stop-color="#71ce1a"/></linearGradient><g id=c><path d="M10 47v25a85 37 0 0 0 170 0V47" fill="url(#r)"/><ellipse cx="95" cy="47" rx="85" ry="37" fill="url(#f)" stroke="#d8ffa0" stroke-width="2"/><ellipse cx="95" cy="47" rx="69" ry="28" fill="none" stroke="#79c726" stroke-width="3"/><path d="M58 36h21l15 19 21-19h20L99 63H84Z" fill="#61ab18" stroke="#c9ff8a" stroke-width="2"/></g></defs><use href="#c" x="3" y="135"/><use href="#c" x="-3" y="104"/><use href="#c" y="73"/><use href="#c" x="8" y="42"/><use href="#c" y="9"/></svg>`
+const graph=`<svg class=graph viewBox="0 0 450 160" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id=shade x2="0" y2="1"><stop stop-color="#8eff77" stop-opacity=".4"/><stop offset="1" stop-color="#8eff77" stop-opacity="0"/></linearGradient></defs><path d="M0 148L22 143 37 147 53 135 62 138 76 124 85 129 101 125 113 131 132 113 143 118 160 104 178 109 188 95 195 103 213 89 225 93 238 67 247 72 258 63 273 70 285 57 294 58 307 39 318 46 328 34 343 42 358 28 368 31 378 21 389 26 403 10 418 18 432 12 450 3V170H0Z" fill="url(#shade)" stroke="#92f67f" stroke-width="1.5"/></svg>`
+
 screens.start = async (el) => {
   const { personas } = await api('/api/personas');
   let pick = S.persona, scen = S.scenario || 'pre_pull';
@@ -1115,15 +1129,20 @@ screens.home = async (el) => {
     : p.status === 'cancelled' ? '<p class="muted">Cancelled. No more deposits will be taken.</p>'
       : `<div class="row"><span class="muted">Next deposit</span><strong>$${p.next_pull_amount} · ${pretty(p.next_pull_date)}</strong></div>`;
   const last = d.changes[0];
-  el.innerHTML = `<h1>Hi ${esc(d.persona.name)}</h1>${banner}
-    <section class="card" aria-labelledby="plan-h"><h2 id="plan-h">Recurring deposit</h2><div class="big">$${p.amount}</div>
-      <p class="muted">${esc(schedule(p.frequency, p.pull_day))}</p>${statusLine}
-      ${p.status === 'active' ? `<div class="row"><span class="muted">Skips used this month</span><span>${p.skips_month === p.next_pull_date.slice(0, 7) ? p.skips_used : 0} of 2</span></div>` : ''}</section>
-    ${last ? `<div class="banner ok"><p><strong>Saved:</strong> ${esc(ACTION_TITLE[last.change] || last.change)}.</p></div>` : ''}
-    ${p.status === 'active' ? '<a class="btn" href="#schedule">Edit schedule</a>' : ''}
-    ${p.status !== 'cancelled' ? '<a class="btn" href="#assistant">Ask the assistant</a>' : ''}
-    <a class="btn" href="#support">Contact support</a>
-    <p class="muted small">Today in this test: ${pretty(p.today)}.</p>`;
+  const active=p.status==='active', short=isShortTomorrow(d)&&active;
+  const used=p.skips_month===p.today.slice(0,7)?p.skips_used:0;
+  const next=p.status==='cancelled'?'Cancelled':pretty(p.next_pull_date);
+  el.innerHTML=`
+  <section class="hero"><div class="cut">${active?'<a aria-label="Edit schedule" href="#schedule">'+icon('edit')+'</a>':''}<a href="#support" aria-label="Contact support">${icon('Help')}</a></div>
+  <h1>Hi ${esc(d.persona.name)}</h1>
+  <div class="bigcash">${active?'$'+p.next_pull_amount+'<span>.00</span>':p.status}</div>
+  <div class="pill">${icon('down',15)} ${active?'Next deposit · ':p.status==='paused'?'Restarts · ':''}${next}</div>
+  ${graph}</section>
+  ${banner?`<section class="notice">${coins}<div class="eyebrow">${short?'Low balance':'Deposit failed'}</div><h2>${short?'$'+(p.next_pull_amount-p.balance)+' short':'$'+fail.amount+' missed'}</h2><p>${short?'You have $'+p.balance+' for tomorrow’s $'+p.next_pull_amount+' deposit.':'Your balance was too low on '+pretty(fail.pull_date)+'.'}</p><a class="action" href="${short?'#warning':'#recovery'}">${short?'See options':'See what happened'} ${icon('arrow',16)}</a></section>`:''}
+  ${last?`<div class="banner ok"><p><strong>Saved</strong> · ${esc(ACTION_TITLE[last.change]||last.change)}${last.change==='skip_this_pull'?' · $0 on the skipped date':''}</p></div>`:''}
+  <div class="planhead"><h2>My plan</h2>${active?'<a href="#schedule">'+icon('edit',15)+' Edit schedule</a>':''}</div>
+  <div class="twins"><div><i>${icon('Plan',19)}</i><b>$${p.amount}</b><span>${active?esc(schedule(p.frequency,p.pull_day)):p.status}</span></div><div><i>${icon('arrow',19)}</i><b>${Math.max(0,2-used)} of 2</b><span>Skips left this month</span></div></div>
+  <p class="muted small">Demo date · ${pretty(p.today)}</p>`;
 };
 screens.warning = async (el) => {
   const d = await loadState(); const p = d.plan;
@@ -1299,15 +1318,19 @@ screens.assistant = async (el) => {
   draw();
 };
 screens.support = async (el) => {
+  const cases = D().handoffs.filter(h=>h.persona_id===S.persona && h.scenario===S.scenario).reverse();
+  const requests=cases.length?`<h2>My requests</h2>${cases.map(h=>`<section class="card"><strong>VA-${String(h.id).padStart(4,'0')} · ${h.status==='sent'?'Answered':'Open'}</strong><p class="muted">${esc(h.customer_message)}</p>${h.status==='sent'?'<p>'+esc(h.final_text)+'</p>':''}</section>`).join('')}`:'';
+
   el.innerHTML = `<h1>Contact support</h1><p class="muted">A person from Vaulta support will read this and reply. They can help with your deposit plan. Vaulta can't refund a fee your bank charged.</p>
     <div><label for="txt">Your message</label><textarea id="txt" maxlength="500">${esc(S.lastCustomerText)}</textarea></div><div id="err"></div>
-    <button class="btn primary" id="send">Send to support</button>`;
+    <button class="btn primary" id="send">Send to support</button>${requests}`;
   $('#send').onclick = async () => {
     const text = $('#txt').value.trim();
     if (!text) { $('#err').innerHTML = '<p class="error" role="alert">Please write a message.</p>'; return; }
     const r = await api('/api/handoffs', { ...ctx(), customer_message: text, reason: 'contact_support' });
     el.innerHTML = `<h1>Sent to support</h1><div class="banner ok"><p><strong>A person will reply by ${esc(r.reply_by_text)}.</strong><br>Your reference is VA-${String(r.id).padStart(4, '0')}.</p></div>
-      <p class="muted small">Your deposit is unchanged unless you confirmed a change.</p><a class="btn" href="#home">Back to home</a>`;
+      <p class="muted small">Your deposit is unchanged unless you confirmed a change.</p><a class="btn" href="#home">Back to home</a><button class="btn" id="trackcase">View my requests</button>`;
+    $("#trackcase").onclick=()=>screens.support(el);
   };
 };
 
@@ -1510,6 +1533,9 @@ async function render() {
   const top = el.scrollTop, same = render.last === screen;
   try { await screens[screen](el); } catch (err) { el.innerHTML = '<p class="error" role="alert">Could not load this screen.</p>'; console.error(err); }
   if (same) { el.querySelectorAll('details[data-case]').forEach((d) => { if (open.includes(d.dataset.case)) d.open = true; }); el.scrollTop = top; } else { el.focus({ preventScroll: true }); el.scrollTop = 0; }
+  const dock=$('#dock');
+  dock.hidden=!['home','schedule','support'].includes(screen);
+  if(!dock.hidden)dock.innerHTML=[['home','Home','Home'],['schedule','Plan','Plan'],['assistant','Ask','Ask'],['support','Help','Help']].filter(([r])=>r==='home'||r==='support'||(S.data?.plan.status==='active'||(r==='assistant'&&S.data?.plan.status==='paused'))).map(([r,n,i])=>`<a href="#${r}" class="${screen===r?'selected':''}">${icon(i,20)}${n}</a>`).join('');
   render.last = screen;
 }
 $('#back').onclick = () => { location.hash = S.persona ? '#home' : '#start'; };
