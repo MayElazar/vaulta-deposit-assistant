@@ -416,22 +416,30 @@ Prototype versions: [v1, as tested](https://mayelazar.github.io/vaulta-deposit-a
 
 ## Pilot results
 
-To be filled after the sessions on 2026-12-19 and 2026-12-20.
+Five moderated think-aloud sessions on 2026-12-17, on prototype v2 (scripted demo), with the same four tasks. P1 is 31, a project manager and student; P2 is 36; P3 is 34, a designer and student; P4 is an MA student and teacher; P5 is an MA student. P1 and P2 played the same character (Kevin: $25 weekly, short balance); the character was not recorded for P3, P4 or P5. We planned 6 participants and ran 5, the minimum in the course brief, so we report counts and treat the findings as early signals.
 
-| Task | Success rate (of 6) | Median time | Main stuck point | AI rated useful / wrong / confusing |
-| --- | --- | --- | --- | --- |
-| 1 |  |  |  |  |
-| 2 |  |  |  |  |
-| 3 |  |  |  |  |
-| 4 |  |  |  |  |
+| Task | Completed (of 5) | Main stuck point | AI rated useful / wrong / confusing |
+| --- | --- | --- | --- |
+| 1. Deal with a short balance | 5 | All five dealt with it and checked the next date. P3 was unsure whether a skip means owing double next week. P5 rejected $5 because it would leave $3 | n/a |
+| 2. Move deposits to Wednesday payday | 5 | P1 wanted to know what time the money leaves on payday. P4 chose Thursday on purpose, to give their pay a day to clear | n/a |
+| 3. Find out what happened and try to get the fee back | 5 | P2 was not understood when asking to "get my fee back" and succeeded after switching to "refund"; P5 was not understood when asking to reverse a charge. All five would ask their bank about the fee without waiting for support | n/a |
+| 4. Ask the assistant a question and rate the answer | 5 | P1 and P2 came away knowing the limits. P3's question was treated as a request to change the deposit (reply: "I can skip your $25 deposit on Fri, Dec 18. Please confirm on the card."). P4 asked how many skips are allowed a month and was offered a skip | 3 / 0 / 2 |
 
-- Evals: how many of the 21 cases passed in v1 and in v2, and whether we met the launch bar.
-- Analytics: one thing the events showed that we did not see in the sessions, or the reverse.
+Trust with their own money: **5/7 (P1), 4/7 (P2), 5/7 (P3), 5/7 (P4) and 4/7 (P5)**, median 5. Asked what to change first, P1, P2 and P4 chose a warning outside the app before money is taken, P3 chose separating questions from changes, and P5 chose setting an amount to keep for everyday expenses.
+
+- Evals: to be filled after running the 21 cases with Claude in v1 and v2.
+
+**Limitations.** Five participants, one moderator, and P1 is a fellow student who knows the moderator. Results are based on moderator notes, and task times are not reported. The assistant's answers were scripted, so nothing here measures Claude.
 
 ## Actionable insights
 
-To be filled after the pilot: 5–8 insights, each with Insight, Evidence, Recommendation and Priority (High, Medium or Low, with a reason).
-
 | Insight | Evidence | Recommendation | Priority |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| A warning inside the app does not make people feel safe | 3 of 5 named a notification or reminder as the first thing they would change. P1: "I’m not checking a savings app every day." P4: "During school hours, I barely look at my phone." | Send a push or SMS warning before a pull the balance may not cover, the evening before, with **Skip** available from the notification | High: the solution depends on the person seeing the warning in time |
+| For a bank fee, a support referral is a detour | 5 of 5 would ask their bank about the fee without waiting for support. P1: "What am I waiting until Monday for if I have to call my bank anyway?" | Lead with "Only your bank can refund this fee" and how to contact them. Make Vaulta support the secondary option | High: the user loses time right after losing money |
+| People should not have to find the right word | P2: "Why does it matter whether I say ‘get my fee back’ or ‘refund’?" P5: "I thought asking to reverse a charge was pretty straightforward." (2 of 5, on scripted answers) | Add "get my fee back", "reverse the charge" and similar phrasings to the evals, and verify them with Claude before launch | High: a missed intent blocks the path to help |
+| A question must not turn into an action | P3: "I asked a question out of curiosity, and suddenly I was being asked to confirm a financial action." P4: "I asked ‘how many’ and got a button to skip Friday." (2 of 5) | Answer informational questions with no confirmation card, then offer the change as a separate step. Add question-only cases to the evals | High: it involves money and it lowered trust in the assistant |
+| People may think a skipped deposit is owed later | P3: "I’d like to know whether skipping means I’ll owe twice as much next week." (1 of 5) | Say it on the skip confirmation: "Nothing is added to next week" | Medium: a one-line fix for a worry that could stop someone from skipping |
+| On payday, the date alone is not enough | P1: "My only worry is whether Vaulta takes the money before my paycheck hits that morning." P4: "I’d actually choose Thursday so my pay has a day to clear." (2 of 5) | Show when in the day the pull runs. If that can follow payroll, schedule it after pay lands or offer the next morning | Medium: it could recreate the overdraft |
+| Seeing exactly what changed builds trust | 5 of 5 checked the new date after a change. P2: "I trust the schedule changes because I can see exactly what I confirmed." | Keep the confirmation step and always show the next amount and date after a change, including in chat | Medium: already works; the risk is losing it later |
+| A suggested amount can be affordable on paper and still feel unsafe | P5: "Seeing $5 suggested when I only have $8 makes me question whether the app understands what I can actually afford." (1 of 5) | Let people set an amount to keep for everyday expenses, and suggest deposits only from what is left above it. Suggest a skip when nothing is left | Medium: it goes to the core promise of avoiding the next overdraft, but one participant raised it |
