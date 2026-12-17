@@ -198,7 +198,7 @@ const RULES = (() => {
   function allowedActions(plan) {
     if (plan.status !== 'active') return [];
     const out = [];
-    if (plan.next_pull_amount > MIN_AMOUNT) out.push({ action: 'lower_this_pull', limits: `$${MIN_AMOUNT} to $${plan.amount}` });
+    if (plan.next_pull_amount > MIN_AMOUNT) out.push({ action: 'lower_this_pull', limits: `$${MIN_AMOUNT} to $${plan.next_pull_amount - 1}` });
     const left = MAX_SKIPS - skipsUsedFor(plan, plan.next_pull_date);
     if (left > 0) out.push({ action: 'skip_this_pull', limits: `${left} skip${left === 1 ? '' : 's'} left this month` });
     out.push({ action: 'move_this_pull', limits: `up to ${prettyDate(addDays(plan.next_pull_date, MAX_MOVE_DAYS))}` });
@@ -208,6 +208,8 @@ const RULES = (() => {
     return out;
   }
   const fail = (plan, message) => ({ ok: false, error: message, allowed: allowedActions(plan) });
+  const replacesNote = (plan) => (plan.one_time || plan.next_pull_amount !== plan.amount
+    ? ` This replaces the one-time change you already saved ($${plan.next_pull_amount} on ${prettyDate(plan.next_pull_date)}).` : '');
   function validate(plan, action, params = {}, ctx = {}) {
     if (!ACTIONS.includes(action)) return fail(plan, 'That is not something we can change here.');
     if (plan.status === 'cancelled') return fail(plan, 'This recurring deposit is cancelled.');
@@ -218,8 +220,8 @@ const RULES = (() => {
         const amount = Number(params.amount);
         if (!Number.isInteger(amount)) return fail(plan, 'Please choose a whole-dollar amount.');
         if (amount < MIN_AMOUNT) return fail(plan, `The lowest deposit is $${MIN_AMOUNT}. You can lower this one to $${MIN_AMOUNT} or skip it.`);
-        if (amount > plan.amount) return fail(plan, `You can lower this deposit to any amount from $${MIN_AMOUNT} to $${plan.amount}.`);
         if (amount === thisAmount) return fail(plan, `This deposit is already $${amount}.`);
+        if (amount > thisAmount) return fail(plan, thisAmount > MIN_AMOUNT ? `This deposit is $${thisAmount}. You can lower it to any amount from $${MIN_AMOUNT} to $${thisAmount - 1}.` : `This deposit is already at the $${MIN_AMOUNT} minimum. You can skip it instead.`);
         return { ok: true, change: { action, old_value: { amount: thisAmount, date: pullDate }, new_value: { amount, date: pullDate } },
           summary: { amount, date: pullDate, text: `Take $${amount} instead of $${thisAmount} on ${prettyDate(pullDate)}.` } };
       }
@@ -250,7 +252,7 @@ const RULES = (() => {
         const next = nextScheduledAfter(frequency, pullDay, plan.today);
         return { ok: true, change: { action, old_value: { frequency: plan.frequency, pull_day: plan.pull_day, next_pull_date: pullDate },
           new_value: { frequency, pull_day: pullDay, next_pull_date: next, amount: plan.amount } },
-        summary: { amount: plan.amount, date: next, text: `Change to $${plan.amount} ${scheduleLabel(frequency, pullDay)}. The first one is on ${prettyDate(next)}.` } };
+        summary: { amount: plan.amount, date: next, text: `Change to $${plan.amount} ${scheduleLabel(frequency, pullDay)}. The first one is on ${prettyDate(next)}.${replacesNote(plan)}` } };
       }
       case 'pause': {
         const weeks = Number(params.weeks);
@@ -263,7 +265,7 @@ const RULES = (() => {
         return { ok: true, change: { action, old_value: { status: 'active', next_pull_date: pullDate },
           new_value: { status: 'paused', weeks, paused_until: resume, next_pull_date: next, missed_pulls: missed, not_deposited: notDeposited } },
         summary: { amount: plan.amount, date: next, weeks, not_deposited: notDeposited,
-          text: `Pause for ${weeks} week${weeks === 1 ? '' : 's'}. ${missed} × $${plan.amount} = $${notDeposited} will not be deposited. Deposits restart on ${prettyDate(next)}.` } };
+          text: `Pause for ${weeks} week${weeks === 1 ? '' : 's'}. ${missed} × $${plan.amount} = $${notDeposited} will not be deposited. Deposits restart on ${prettyDate(next)}.${replacesNote(plan)}` } };
       }
       case 'cancel': {
         if (!CANCEL_REQUEST.test(ctx.customer_text || '')) return fail(plan, 'A recurring deposit is cancelled only when you ask for it.');
@@ -280,21 +282,21 @@ const RULES = (() => {
     const addScheduled = (date, amount) => data.pulls.push({ id: data.next.pull++, plan_id: plan.id, pull_date: date, amount, status: 'scheduled' });
     const dropScheduled = () => { if (scheduled) data.pulls.splice(data.pulls.indexOf(scheduled), 1); };
     switch (change.action) {
-      case 'lower_this_pull': scheduled.amount = v.amount; plan.next_pull_amount = v.amount; break;
-      case 'move_this_pull': scheduled.pull_date = v.date; plan.next_pull_date = v.date; break;
+      case 'lower_this_pull': scheduled.amount = v.amount; plan.next_pull_amount = v.amount; plan.one_time = true; break;
+      case 'move_this_pull': scheduled.pull_date = v.date; plan.next_pull_date = v.date; plan.one_time = true; break;
       case 'skip_this_pull':
         scheduled.status = 'skipped';
         addScheduled(v.next_pull_date, plan.amount);
         plan.skips_used = skipsUsedFor(plan, v.skipped) + 1; plan.skips_month = v.skipped.slice(0, 7);
-        plan.next_pull_date = v.next_pull_date; plan.next_pull_amount = plan.amount;
+        plan.next_pull_date = v.next_pull_date; plan.next_pull_amount = plan.amount; plan.one_time = false;
         break;
       case 'change_schedule':
         dropScheduled(); addScheduled(v.next_pull_date, plan.amount);
-        Object.assign(plan, { frequency: v.frequency, pull_day: v.pull_day, next_pull_date: v.next_pull_date, next_pull_amount: plan.amount });
+        Object.assign(plan, { frequency: v.frequency, pull_day: v.pull_day, next_pull_date: v.next_pull_date, next_pull_amount: plan.amount, one_time: false });
         break;
       case 'pause':
         dropScheduled(); addScheduled(v.next_pull_date, plan.amount);
-        Object.assign(plan, { status: 'paused', paused_until: v.paused_until, next_pull_date: v.next_pull_date, next_pull_amount: plan.amount });
+        Object.assign(plan, { status: 'paused', paused_until: v.paused_until, next_pull_date: v.next_pull_date, next_pull_amount: plan.amount, one_time: false });
         break;
       case 'cancel': dropScheduled(); plan.status = 'cancelled'; break;
     }
@@ -356,7 +358,7 @@ MODES
 ACTIONS (choose at most one per turn)
 - skip_this_pull: skip the next pull. At most 2 skips per calendar month.
 - move_this_pull: move the next pull to a later date, at most 7 days after its planned date. Fill action_date (YYYY-MM-DD).
-- lower_this_pull: take less on the next pull only, from $5 up to the plan amount, whole dollars. Fill action_amount.
+- lower_this_pull: take less on the next pull only, from $5 up to $1 less than next_pull_amount, whole dollars. Fill action_amount.
 - change_schedule: weekly on one weekday (Monday to Friday), or the 1st and 15th of each month. Fill frequency ("weekly" or "semimonthly") and, for weekly, pull_day ("mon".."fri"). The amount stays the same unless the customer asks to change it.
 - pause: pause deposits for 1 to 8 weeks. Fill weeks.
 - cancel: cancel the recurring deposit. Only when the customer clearly asks to cancel or turn it off. Never suggest it.
@@ -661,7 +663,7 @@ const EVALS = (() => {
       `Plan: $${plan.amount} ${plan.frequency === 'weekly' ? `weekly on ${plan.pull_day}` : 'on the 1st and 15th'}, next pull ${plan.next_pull_date} for $${plan.next_pull_amount}.`,
       `Skips used this month: ${plan.skips_used || 0} of 2.`, sc === 'pre_pull' ? `Simulated balance: $${plan.balance}.` : '',
       sc === 'recovery' && failure ? `Last failure: $${failure.amount} on ${failure.pull_date}, not enough money, bank fee likely.` : '',
-      'Rules: lower $5 to plan amount; at most 2 skips a month; move at most 7 days later; pause 1 to 8 weeks; cancel only if the customer asks; nothing is saved until the customer confirms on a card.'].filter(Boolean).join(' ');
+      'Rules: lower from $5 to below the current next pull amount; at most 2 skips a month; move at most 7 days later; pause 1 to 8 weeks; cancel only if the customer asks; nothing is saved until the customer confirms on a card.'].filter(Boolean).join(' ');
   }
   // One judge call grades all runs of one case; each output is graded on its own.
   function judgeInput(c, plan, failure, outputs) {
@@ -928,9 +930,13 @@ const proposals = new Map();
 const D = () => STORE.data;
 const getPlan = (persona, scenario) => D().plans[`${persona}:${scenario}`];
 const lastFailurePull = (planId) => D().pulls.filter((p) => p.plan_id === planId && p.status === 'failed').sort((a, b) => (a.pull_date < b.pull_date ? -1 : 1)).pop() || null;
+const maskCards = (s) => String(s ?? '').replace(/(?<!\d)\d(?:[ .-]?\d){12,18}(?!\d)/g, '[number removed]');
+function dropProposals(persona, scenario) {
+  for (const [id, p] of proposals) if (p.persona === persona && p.scenario === scenario) proposals.delete(id);
+}
 function replyBy(today) { let d = RULES.addDays(today, 1); while ([0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay())) d = RULES.addDays(d, 1); return d; }
 function createHandoff({ persona, scenario, plan, customer_message, reason, tag = null, screen = 'assistant' }) {
-  const h = { id: D().next.handoff++, persona_id: persona, scenario, customer_message: String(customer_message || '').slice(0, 500), reason, tag_suggested: tag,
+  const h = { id: D().next.handoff++, persona_id: persona, scenario, customer_message: maskCards(customer_message).slice(0, 500), reason: (reason = maskCards(reason)), tag_suggested: tag,
     draft: null, status: 'open', created_at: nowIso(), drafting: false };
   D().handoffs.push(h);
   STORE.addEvent('handoff_created', persona, screen, { tag, reason, handoff_id: h.id });
@@ -971,6 +977,7 @@ async function api(path, body) {
     if (!plan) return { ok: false, error: 'Unknown persona or scenario' };
     const result = RULES.validate(plan, b.action, b.params, { customer_text: b.customer_text });
     if (!result.ok) return result;
+    dropProposals(b.persona, b.scenario);
     const id = uid4();
     proposals.set(id, { persona: b.persona, scenario: b.scenario, action: b.action, params: b.params, source: b.source, customer_text: b.customer_text });
     return { ok: true, proposal_id: id, action: b.action, summary: result.summary };
@@ -983,6 +990,7 @@ async function api(path, body) {
     const result = RULES.validate(plan, p.action, p.params, { customer_text: p.customer_text });
     if (!result.ok) return result;
     RULES.apply(D(), plan, result.change, p.source);
+    dropProposals(p.persona, p.scenario);
     if (p.source === 'assistant') STORE.addEvent('assistant_action_confirmed', p.persona, 'confirm_card', { action: p.action, customer_text: p.customer_text });
     STORE.addEvent('deposit_plan_changed', p.persona, 'confirm_card', { change: p.action, old_value: result.change.old_value, new_value: result.change.new_value, source: p.source || 'button', scenario: p.scenario });
     STORE.save();
@@ -997,7 +1005,7 @@ async function api(path, body) {
   if (route === '/api/assistant') {
     const { persona, scenario } = b;
     const plan = getPlan(persona, scenario);
-    const text = String(b.message || '').trim().slice(0, AI.MAX_MESSAGE);
+    const text = maskCards(b.message).trim().slice(0, AI.MAX_MESSAGE);
     const mode = scenario === 'recovery' ? 'recovery' : 'pre_pull';
     const failure = mode === 'recovery' ? lastFailurePull(plan.id) : null;
     const turn = (b.history || []).filter((h) => h.role === 'user').length + 1;
@@ -1021,6 +1029,7 @@ async function api(path, body) {
       out.handoff = createHandoff({ persona, scenario, plan, customer_message: text, reason: output.action.reason || 'assistant_handoff', tag: output.action.tag });
       draftHandoff(out.handoff.id, plan, failure);
     } else if (proposal_check && proposal_check.ok) {
+      dropProposals(persona, scenario);
       const id = uid4();
       proposals.set(id, { persona, scenario, action: output.action.type, params: proposal_check.params, source: 'assistant', customer_text: text });
       out.proposal = { proposal_id: id, action: output.action.type, summary: proposal_check.summary };
@@ -1050,7 +1059,7 @@ async function api(path, body) {
     if (!h) return { ok: false, error: 'Unknown case' };
     if (h.status === 'sent') return { ok: false, error: 'Already sent' };
     const tag = ['U1', 'U4', 'other'].includes(b.tag) ? b.tag : null;
-    const text = String(b.text || '').trim();
+    const text = maskCards(b.text).trim();
     if (!tag) return { ok: false, error: 'Choose a tag' };
     if (!text) return { ok: false, error: 'Write a reply' };
     const edited = text !== (h.draft || '') || tag !== h.tag_suggested;
@@ -1117,7 +1126,10 @@ function ask(title, text, yes) {
     $('#dlg-no').onclick = () => { d.hidden = true; res(false); };
   });
 }
-const SS = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* none */ } } };
+const SS = {
+  get(k) { try { const v = sessionStorage.getItem(k); if (v) return v; } catch { /* none */ } return LS.get(`vaulta.session.${k}`); },
+  set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* none */ } LS.set(`vaulta.session.${k}`, v); },
+};
 const S = { persona: SS.get('persona'), scenario: SS.get('scenario'), data: null, proposal: null, returnTo: '#home', chat: [], lastCustomerText: '', ctl: null };
 const ctx = () => ({ persona: S.persona, scenario: S.scenario });
 async function loadState() { S.data = await api(`/api/state?persona=${encodeURIComponent(S.persona)}&scenario=${encodeURIComponent(S.scenario)}`); return S.data; }
@@ -1217,9 +1229,9 @@ screens.lower = async (el) => {
   if (p.status !== 'active') { location.hash = '#home'; return; }
   const presets = [5, 10, 20, 50].filter((n) => n < p.next_pull_amount);
   let amount = null;
-  el.innerHTML = `<h1>Lower this deposit</h1><p>Choose an amount from $5 to $${p.amount} for ${pretty(p.next_pull_date)}.</p>
+  el.innerHTML = `<h1>Lower this deposit</h1><p>${p.next_pull_amount > 5 ? `Choose an amount from $5 to $${p.next_pull_amount - 1} for ${pretty(p.next_pull_date)}.` : `This deposit is already at the $5 minimum.`}</p>
     <div class="chips" role="group" aria-label="Amounts">${presets.map((n) => `<button class="chip" data-n="${n}" aria-pressed="false">$${n}</button>`).join('')}</div>
-    <div><label for="amt">Or type an amount ($)</label><input id="amt" type="number" inputmode="numeric" min="5" max="${p.amount}" step="1"></div>
+    <div><label for="amt">Or type an amount ($)</label><input id="amt" type="number" inputmode="numeric" min="5" max="${p.next_pull_amount - 1}" step="1"></div>
     <div id="err"></div><button class="btn primary" id="go" disabled>Continue</button>`;
   const set = (n) => { amount = n; $('#go').disabled = !(n > 0); };
   el.querySelectorAll('.chip').forEach((c) => { c.onclick = () => { el.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', x === c)); $('#amt').value = c.dataset.n; set(Number(c.dataset.n)); }; });
@@ -1273,7 +1285,7 @@ screens.assistant = async (el) => {
       if (m.role === 'thinking') return `<div class="msg system">${esc(m.text)} <button class="btn inline" data-stop style="margin-left:6px;min-height:36px;padding:6px 12px">Stop</button></div>`;
       if (m.role === 'system') return `<div class="msg system">${esc(m.text)}${m.buttons ? fallbackButtons(m.support) : ''}</div>`;
       return `<div class="msg ai">${esc(m.text)}
-        ${m.proposal ? `<button class="btn primary" style="margin-top:8px" data-review="${i}">Review: ${esc(ACTION_TITLE[m.proposal.action])}</button>` : ''}
+        ${m.proposal ? (proposals.has(m.proposal.proposal_id) ? `<button class="btn primary" style="margin-top:8px" data-review="${i}">Review: ${esc(ACTION_TITLE[m.proposal.action])}</button>` : '<p class="muted small" style="margin-top:6px">This suggestion is no longer active.</p>') : ''}
         ${m.handoff ? `<p class="small" style="margin-top:6px"><strong>A person will reply by ${esc(m.handoff.reply_by_text)}.</strong></p>` : ''}
         ${m.buttons ? fallbackButtons(false) : ''}
         <div class="rate" role="group" aria-label="Rate this answer">Rate: ${['useful', 'wrong', 'confusing'].map((r) => `<button data-rate="${i}" data-v="${r}" aria-pressed="${m.rating === r}">${r}</button>`).join('')}</div></div>`;
@@ -1293,7 +1305,7 @@ screens.assistant = async (el) => {
   $('#msg').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#form').requestSubmit(); } };
   $('#form').onsubmit = async (e) => {
     e.preventDefault();
-    const text = $('#msg').value.trim().slice(0, 500);
+    const text = maskCards($('#msg').value).trim().slice(0, 500);
     if (!text || S.ctl) return;
     $('#msg').value = ''; $('#count').textContent = '0 / 500';
     S.lastCustomerText = text;

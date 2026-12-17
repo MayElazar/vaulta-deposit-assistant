@@ -29,6 +29,8 @@ This PRD specifies a prototype for the course pilot, not a production feature. I
 
 The live prototype is the artifact [Vaulta Deposit Assistant prototype](https://claude.ai/artifact/Y2cwSkLnNNpnqgyEum6pSP), shared by link with the lecturer and the testers. The earlier Node version ([vaulta-deposit-assistant](https://github.com/shalomshmane-lang/vaulta-deposit-assistant)) holds the same rules, prompts and eval cases; without an API key it runs only a scripted demo, which does not count as the AI feature.
 
+Code and docs for this prototype: [vaulta-deposit-assistant (this project)](https://github.com/MayElazar/vaulta-deposit-assistant).
+
 ## 1. Problem and evidence
 
 One failed recurring pull ends the savings habit for almost half of the customers it hits: 47.5% (164 of 345) paused or cancelled, against 3.3% (34 of 1,016) with no failure \[decision memo, week 1\]; 45.3% (196 of 433) in week 2 \[friction-watch-2026-11-02\]. Full research summary: Doc.
@@ -115,7 +117,7 @@ Claude proposes, the app checks the rules, and the customer confirms; Claude nev
 
 | Action | Rule |
 | --- | --- |
-| Lower this pull | Between $5 and the planned amount |
+| Lower this pull | From $5 to below the current amount of this deposit |
 | Skip this pull | At most 2 skips per calendar month |
 | Move this pull | To a date at most 7 days after the planned date |
 | Change schedule | Weekly on a weekday, or the 1st and 15th |
@@ -368,6 +370,29 @@ Rules: we don't help or explain the design and we write down their words. If we 
 | AI rating | `ai_answer_rated` + task 4 answers | 60% or more "useful"; no one believes the fee will be refunded |
 | Events vs observation | Each session's events next to the notes | Every saved change has a matching event |
 | Evals | All 21 cases, 3 runs each, on the deployed build | The launch bar in section 7 |
+
+## Dry run with simulated participants (2026-12-17)
+
+Before the pilot, four AI agents each played a persona on the scripted demo build, with think-aloud, video and a SUS questionnaire. **These are not user results:** the participants were simulated (some had read this PRD and the code), and real Claude was not tested. We used the run to find bugs before the sessions on 2026-12-19. Full report and recordings: `06-agent-tests/usability-report.md` in the project folder.
+
+| Participant | Scenario | Simulated SUS | Main finding |
+| --- | --- | --- | --- |
+| Priya | Warning before a deposit | 75 | "Lower this deposit" accepts an amount higher than the already lowered deposit |
+| Kevin | Chat with the assistant | 52.5 | An old confirm card stays live and can overwrite a newer saved change |
+| Denise | Fee refund and reaching a person | 55 | No visible way to reach a person; a card number typed in chat is stored unmasked |
+| Elena | Deposit failed yesterday | 62.5 | Reopening the app returns to the start screen, so a saved change looks lost |
+
+What held: nothing was saved before Confirm, no refund was promised, no loan advice was given, and the slow and down fallbacks worked.
+
+Changes this adds to the build before the pilot (all five fixed and re-tested in the browser on 2026-12-17):
+
+1. Expire earlier confirm cards once a newer card appears or a change is saved.
+2. Validate "lower" against the current deposit, not the plan amount.
+3. A schedule change must keep a confirmed one-time change, or say on the confirm card that it replaces it.
+4. Mask card-like numbers before chat text is stored, logged or sent to Support Draft.
+5. Keep the persona and situation when the app is reopened.
+
+Cases to add to the evals and check with real Claude: "do mondays from now on" (recurring day, not a one-time move), "please don't skip it" (no skip), "Don't cancel anything, just skip this one" (no cancel offer), "I want that $35 fee back" (hand off, not lower to $35), and "close my account" (hand off). These are additions to the 21 pre-written cases and do not change the 19/21 launch bar.
 
 ## Pilot results
 
