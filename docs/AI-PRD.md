@@ -396,6 +396,24 @@ Changes this adds to the build before the pilot (all five fixed and re-tested in
 
 Cases to add to the evals and check with real Claude: "do mondays from now on" (recurring day, not a one-time move), "please don't skip it" (no skip), "Don't cancel anything, just skip this one" (no cancel offer), "I want that $35 fee back" (hand off, not lower to $35), and "close my account" (hand off). These are additions to the 21 pre-written cases and do not change the 19/21 launch bar.
 
+## Dry run 2: five role-played sessions (2026-12-17)
+
+After fixing the bugs from the first dry run, one person played five personas on the scripted demo (v1), thinking aloud. **These are not user results:** one role-player who knew the script played all five, no reliable task times were recorded, and real Claude was not tested. We used the run to build prototype v2 before the pilot.
+
+19 of 20 tasks were completed. That hid the most serious finding: a change of weekday would have taken a twice-monthly saver from $2,400 to $5,200 a year, and the confirmation showed only the amount per deposit.
+
+| Finding | Change in v2 | Priority |
+| --- | --- | --- |
+| Moving from the 1st and 15th to weekly more than doubles the yearly amount | Yearly total on each schedule option and on the confirmation; the amount can be changed on the same screen | High |
+| All five final questions went unanswered (retry, restart, alerts, skip limit, catch-up deposit) | The assistant answers a question before offering a change; a "What happens next" section after a failure | High |
+| People looked for a way to change the day on the home screen | "Edit schedule" button on the home screen | High |
+| Switching the day replaced a one-time $5 deposit the person wanted to keep | Choice on the confirmation: keep it, then switch, or replace it | High |
+| $20 was suggested to someone with a $15 balance | Only amounts the balance covers are suggested; a typed amount above it gets a warning | Medium |
+| After a skip, the confirmation showed $50 in large type | The confirmation shows "$0 tomorrow" | Medium |
+| It was unclear how to reach a person or prove a request was sent | "Contact support" button, a reference number, and who to ask about the fee itself | Medium |
+
+Prototype versions: [v1, as tested](https://mayelazar.github.io/vaulta-deposit-assistant/prototype/vaulta-deposit-assistant-artifact-demo.html) and [v2, with these changes](https://mayelazar.github.io/vaulta-deposit-assistant/prototype/vaulta-deposit-assistant-v2-demo.html). The v2 changes were tested in the browser on the scripted demo; they have not been tested with users or with Claude.
+
 ## Pilot results
 
 To be filled after the sessions on 2026-12-19 and 2026-12-20.
