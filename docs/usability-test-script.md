@@ -2,7 +2,7 @@
 
 About 10 minutes per tester. One of you moderates, the other takes notes and times.
 
-**Prototype link:** https://mayelazar.github.io/vaulta-deposit-assistant/prototype/vaulta-deposit-assistant-artifact-demo.html
+**Prototype link:** https://mayelazar.github.io/vaulta-deposit-assistant/prototype/vaulta-deposit-assistant-v2-demo.html
 
 ## Before each tester
 
