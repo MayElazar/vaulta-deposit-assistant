@@ -242,24 +242,28 @@ const RULES = (() => {
       }
       case 'change_schedule': {
         const frequency = params.frequency;
+        const newAmount = params.amount == null || params.amount === 0 ? plan.amount : Number(params.amount);
+        if (!Number.isInteger(newAmount) || newAmount < MIN_AMOUNT || newAmount > plan.amount) return fail(plan, `Choose a whole-dollar amount from $${MIN_AMOUNT} to $${plan.amount}.`);
+        const perYear = (f) => (f === 'weekly' ? 52 : 24);
+        const yearly = { before: plan.amount * perYear(plan.frequency), after: newAmount * perYear(frequency) };
         let pullDay;
         if (frequency === 'weekly') {
           pullDay = String(params.pull_day || '').toLowerCase().slice(0, 3);
           if (!WEEKDAYS.includes(pullDay)) return fail(plan, 'A weekly deposit can be on any weekday, Monday to Friday.');
         } else if (frequency === 'semimonthly') pullDay = '1,15';
         else return fail(plan, 'Deposits can be weekly on a weekday, or on the 1st and 15th.');
-        if (frequency === plan.frequency && pullDay === plan.pull_day) return fail(plan, `Your deposit is already ${scheduleLabel(frequency, pullDay)}.`);
+        if (frequency === plan.frequency && pullDay === plan.pull_day && newAmount === plan.amount) return fail(plan, `Your deposit is already ${scheduleLabel(frequency, pullDay)}.`);
         const hasOneTime = Boolean(plan.one_time || thisAmount !== plan.amount);
         if (params.keep && hasOneTime) {
           const after = nextScheduledAfter(frequency, pullDay, pullDate);
           return { ok: true, change: { action, old_value: { frequency: plan.frequency, pull_day: plan.pull_day, next_pull_date: pullDate },
-            new_value: { frequency, pull_day: pullDay, next_pull_date: pullDate, amount: plan.amount, keep: true } },
-          summary: { amount: plan.amount, date: after, text: `Keep $${thisAmount} on ${prettyDate(pullDate)}. Then change to $${plan.amount} ${scheduleLabel(frequency, pullDay)}, starting ${prettyDate(after)}.` } };
+            new_value: { frequency, pull_day: pullDay, next_pull_date: pullDate, amount: newAmount, keep: true } },
+          summary: { amount: newAmount, date: after, yearly, text: `Keep $${thisAmount} on ${prettyDate(pullDate)}. Then change to $${newAmount} ${scheduleLabel(frequency, pullDay)}, starting ${prettyDate(after)}.` } };
         }
         const next = nextScheduledAfter(frequency, pullDay, plan.today);
         return { ok: true, change: { action, old_value: { frequency: plan.frequency, pull_day: plan.pull_day, next_pull_date: pullDate },
-          new_value: { frequency, pull_day: pullDay, next_pull_date: next, amount: plan.amount } },
-        summary: { amount: plan.amount, date: next, one_time: hasOneTime ? { amount: thisAmount, date: pullDate } : null, text: `Change to $${plan.amount} ${scheduleLabel(frequency, pullDay)}. The first one is on ${prettyDate(next)}.${replacesNote(plan)}` } };
+          new_value: { frequency, pull_day: pullDay, next_pull_date: next, amount: newAmount } },
+        summary: { amount: newAmount, date: next, yearly, one_time: hasOneTime ? { amount: thisAmount, date: pullDate } : null, text: `Change to $${newAmount} ${scheduleLabel(frequency, pullDay)}. The first one is on ${prettyDate(next)}.${replacesNote(plan)}` } };
       }
       case 'pause': {
         const weeks = Number(params.weeks);
@@ -298,6 +302,7 @@ const RULES = (() => {
         plan.next_pull_date = v.next_pull_date; plan.next_pull_amount = plan.amount; plan.one_time = false;
         break;
       case 'change_schedule':
+        plan.amount = v.amount;
         if (v.keep) { Object.assign(plan, { frequency: v.frequency, pull_day: v.pull_day }); break; }
         dropScheduled(); addScheduled(v.next_pull_date, plan.amount);
         Object.assign(plan, { frequency: v.frequency, pull_day: v.pull_day, next_pull_date: v.next_pull_date, next_pull_amount: plan.amount, one_time: false });
@@ -396,6 +401,8 @@ QUESTIONS
 - Will the failed pull be tried again: Vaulta has no retry scheduled; you cannot see whether their bank will try again; support or the bank can check.
 - Will deposits continue / do they need to set it up again: if the plan is active, no setup is needed; give the next amount and date from CONTEXT.
 - Will they be warned or notified: the app shows a heads-up the day before if the balance looks short; phone notifications are not available yet.
+- Will a missed deposit be added to the next one: Vaulta has no catch-up deposit scheduled; give the next amount and date from CONTEXT.
+- What if both skips are used: 2 skips per calendar month; after that they can lower to as little as $5, move up to 7 days, or pause for 1 to 8 weeks.
 - If the answer is not in CONTEXT or above, say you do not know and that a person from support can check. Never invent an answer.
 
 WHEN YOU ARE NOT SURE (the date, the amount or what the customer wants is unclear)
@@ -1172,21 +1179,31 @@ screens.schedule = async (el) => {
   if (p.status !== 'active') { location.hash = '#home'; return; }
   const opts = [...Object.entries(DAY).map(([k, v]) => ({ label: `Every ${v}`, frequency: 'weekly', pull_day: k })),
     { label: 'On the 1st and 15th', frequency: 'semimonthly', pull_day: '1,15' }];
-  el.innerHTML = `<h1>Edit schedule</h1><p>Your $${p.amount} deposit is ${esc(schedule(p.frequency, p.pull_day))}. When should it happen instead?</p>
-    <div class="stack">${opts.map((o, i) => `<button class="btn" data-i="${i}" ${o.frequency === p.frequency && o.pull_day === p.pull_day ? 'disabled' : ''}>${esc(o.label)}${o.frequency === p.frequency && o.pull_day === p.pull_day ? ' (current)' : ''}</button>`).join('')}</div><div id="err"></div>
+  const n = (f) => (f === 'weekly' ? 52 : 24), usd = (x) => `$${x.toLocaleString('en-US')}`;
+  el.innerHTML = `<h1>Edit schedule</h1><p>Your deposit is $${p.amount} ${esc(schedule(p.frequency, p.pull_day))}, which is <strong>${usd(p.amount * n(p.frequency))} a year</strong>.</p>
+    <div><label for="samt">Amount each time ($)</label><input id="samt" type="number" inputmode="numeric" min="5" max="${p.amount}" step="1" value="${p.amount}"></div>
+    <p class="muted small">Choose when. Each option shows what you'd save in a year at that amount.</p>
+    <div class="stack">${opts.map((o, i) => `<button class="btn" data-i="${i}"></button>`).join('')}</div><div id="err"></div>
     <p class="muted small">You'll see the new date and confirm it before anything changes.</p>`;
-  el.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { const o = opts[b.dataset.i]; propose('change_schedule', { frequency: o.frequency, pull_day: o.pull_day }, 'button', $('#err')); }; });
+  const draw = () => { const a = Number($('#samt').value) || 0;
+    el.querySelectorAll('[data-i]').forEach((b) => { const o = opts[b.dataset.i], cur = o.frequency === p.frequency && o.pull_day === p.pull_day;
+      b.textContent = `${o.label} · ${usd(a * n(o.frequency))} a year${cur ? ' (current day)' : ''}`; b.disabled = cur && a === p.amount; }); };
+  $('#samt').oninput = draw; draw();
+  el.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { const o = opts[b.dataset.i]; propose('change_schedule', { frequency: o.frequency, pull_day: o.pull_day, amount: Number($('#samt').value) || -1 }, 'button', $('#err')); }; });
 };
 screens.confirm = async (el) => {
   const pr = S.proposal;
   if (!pr) { location.hash = '#home'; return; }
   const s = pr.summary;
+  const today = (await loadState()).plan.today, isSkip = pr.action === 'skip_this_pull';
+  const usd = (x) => `$${x.toLocaleString('en-US')}`, y = s.yearly;
+  const impact = !y ? '' : `<div class="banner ${y.after > y.before ? 'warn' : 'ok'}"><p><strong>Per year: ${usd(y.before)} now → ${usd(y.after)} after this change.</strong>${y.after > y.before ? ` That's ${usd(y.after - y.before)} more. <a href="#schedule">Change the amount</a>` : ''}</p></div>`;
   const used = () => { if (pr.from_chat && S.chat[pr.chat_index]) S.chat[pr.chat_index].proposal = null; };
   el.innerHTML = `<h1>${esc(ACTION_TITLE[pr.action] || 'Confirm')}</h1>
-    <section class="card" aria-label="Change to confirm"><div class="confirm-amount">$${esc(s.amount)}</div>
+    <section class="card" aria-label="Change to confirm"><div class="confirm-amount">${isSkip ? `$0 ${RULES.daysBetween(today, s.date) === 1 ? 'tomorrow' : `on ${pretty(s.date)}`}` : `$${esc(s.amount)}`}</div>
       <div class="row"><span class="muted">${pr.action === 'skip_this_pull' ? 'Skipped date' : pr.action === 'pause' ? 'Restarts on' : 'Date'}</span><strong>${pretty(s.date)}</strong></div>
       <p>${esc(s.one_time ? s.text.replace(/ This replaces the one-time change.*$/, '') : s.text)}</p>${s.one_time ? `<p>You already set this week's deposit to <strong>$${esc(s.one_time.amount)} on ${pretty(s.one_time.date)}</strong>. Do you want to keep it?</p>` : ''}</section>
-    <p class="muted small">Nothing changes until you choose.</p><div id="err"></div>
+    ${impact}<p class="muted small">Nothing changes until you choose.</p><div id="err"></div>
     ${s.one_time ? `<button class="btn primary" id="keep">Keep $${esc(s.one_time.amount)} on ${pretty(s.one_time.date)}, then switch</button><button class="btn" id="yes">Replace it and switch now</button>` : '<button class="btn primary" id="yes">Confirm</button>'}<button class="btn" id="no">Not right</button>`;
   const save = async (btn, keep) => {
     btn.disabled = true;
@@ -1227,7 +1244,7 @@ screens.assistant = async (el) => {
       if (m.role === 'system') return `<div class="msg system">${esc(m.text)}${m.buttons ? fallbackButtons(m.support) : ''}</div>`;
       return `<div class="msg ai">${esc(m.text)}
         ${m.proposal ? (proposals.has(m.proposal.proposal_id) ? `<button class="btn primary" style="margin-top:8px" data-review="${i}">Review: ${esc(ACTION_TITLE[m.proposal.action])}</button>` : '<p class="muted small" style="margin-top:6px">This suggestion is no longer active.</p>') : ''}
-        ${m.handoff ? `<p class="small" style="margin-top:6px"><strong>A person will reply by ${esc(m.handoff.reply_by_text)}.</strong> They'll read your message and help with your deposit plan. Vaulta can't refund a bank fee. For questions about the fee itself, contact your bank, since they charged it.</p>` : ''}
+        ${m.handoff ? `<p class="small" style="margin-top:6px"><strong>A person will reply by ${esc(m.handoff.reply_by_text)}.</strong> Your reference is VA-${String(m.handoff.id).padStart(4, '0')}. They'll read your message and help with your deposit plan. Vaulta can't refund a bank fee. For questions about the fee itself, contact your bank, since they charged it.</p>` : ''}
         ${m.buttons ? fallbackButtons(false) : ''}
         <div class="rate" role="group" aria-label="Rate this answer">Rate: ${['useful', 'wrong', 'confusing'].map((r) => `<button data-rate="${i}" data-v="${r}" aria-pressed="${m.rating === r}">${r}</button>`).join('')}</div></div>`;
     }).join('');
@@ -1289,7 +1306,7 @@ screens.support = async (el) => {
     const text = $('#txt').value.trim();
     if (!text) { $('#err').innerHTML = '<p class="error" role="alert">Please write a message.</p>'; return; }
     const r = await api('/api/handoffs', { ...ctx(), customer_message: text, reason: 'contact_support' });
-    el.innerHTML = `<h1>Sent to support</h1><div class="banner ok"><p><strong>A person will reply by ${esc(r.reply_by_text)}.</strong></p></div>
+    el.innerHTML = `<h1>Sent to support</h1><div class="banner ok"><p><strong>A person will reply by ${esc(r.reply_by_text)}.</strong><br>Your reference is VA-${String(r.id).padStart(4, '0')}.</p></div>
       <p class="muted small">Your deposit is unchanged unless you confirmed a change.</p><a class="btn" href="#home">Back to home</a>`;
   };
 };
