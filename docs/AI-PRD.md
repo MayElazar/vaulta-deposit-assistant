@@ -31,6 +31,8 @@ The live prototype is the artifact [Vaulta Deposit Assistant prototype](https://
 
 Code and docs for this prototype: [vaulta-deposit-assistant (this project)](https://github.com/MayElazar/vaulta-deposit-assistant).
 
+Concept sketches: [three sketches for HMW 1 in Figma](https://www.figma.com/design/VtG0dV1xN0yms5h7aCLRdi?node-id=2-2). We chose sketch 2, warning + deposit assistant.
+
 ## 1. Problem and evidence
 
 One failed recurring pull ends the savings habit for almost half of the customers it hits: 47.5% (164 of 345) paused or cancelled, against 3.3% (34 of 1,016) with no failure \[decision memo, week 1\]; 45.3% (196 of 433) in week 2 \[friction-watch-2026-11-02\]. Full research summary: Doc.

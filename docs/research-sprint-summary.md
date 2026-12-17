@@ -62,17 +62,27 @@ Why HMW 1:
 
 ## Sketch and vote
 
-The direction on the table is a day-before balance check with a deposit assistant; the sketches and the vote are still to do. Proposed direction, from the discussion on 2026-12-14:
+We compared three sketches for HMW 1, all on Kevin's case ($25 pull on Friday, $8 balance, paid on Saturday). The sketches were drawn with Claude. **We chose sketch 2: warning + deposit assistant.**
+
+| Sketch | Bet | For | Against | Decision |
+| --- | --- | --- | --- | --- |
+| 1. One-tap notification | People won't open the app, so the decision goes on the lock screen | About 5 seconds, no AI needed | No room to explain or ask; useless if notifications are off; easy to mis-tap | Not chosen |
+| **2. Warning + deposit assistant** | People want to say what is going on in their own words | Handles messy situations and hands off to a person; it is the AI feature | More steps; depends on Claude understanding correctly | **Chosen** |
+| 3. Drag it to payday | The problem is the date (insight 3) | Fixes the root cause; no typing | Assumes we know the payday; doesn't help someone who is just short this month; dragging is hard for accessibility | Not chosen |
+
+![Sketch 1: one-tap notification](sketches/sketch-1-notification.png)
+
+![Sketch 2: warning and deposit assistant](sketches/sketch-2-assistant.png)
+
+![Sketch 3: drag it to payday](sketches/sketch-3-drag-to-payday.png)
+
+The chosen direction in full:
 
 1. The day before a pull, Vaulta checks whether the balance covers it.
 2. If it does not, the customer gets a warning with three choices: deposit part of the amount, skip this pull, or talk to the deposit assistant.
 3. The deposit assistant (Claude) answers questions about the choices and turns the customer's own words ("my paycheck comes on the 10th") into one allowed action: skip, move this pull, lower the amount, change the regular date, or hand off to support. The customer confirms before anything is saved.
 4. After a failed pull, the same assistant explains what happened in plain words, offers the next step and shows how much will not be deposited during a pause.
 5. A request it must not answer (refund the bank fee, "I never turned this on", a loan or overdraft) becomes a support case with a U1 or U4 tag and a draft reply that an agent approves.
-
-- [ ] May sketches a solution to HMW 1
-- [ ] Roi sketches a solution to HMW 1
-- [ ] Vote and record the chosen direction and why
 
 ## Limits
 
