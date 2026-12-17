@@ -31,7 +31,7 @@ The live prototype is the artifact [Vaulta Deposit Assistant prototype](https://
 
 Code and docs for this prototype: [vaulta-deposit-assistant (this project)](https://github.com/MayElazar/vaulta-deposit-assistant).
 
-Concept sketches: [three sketches for HMW 1 in Figma](https://www.figma.com/design/VtG0dV1xN0yms5h7aCLRdi?node-id=2-2). We chose sketch 2, warning + deposit assistant.
+Concept sketches: [three sketches for HMW 1 in Figma](https://www.figma.com/design/VtG0dV1xN0yms5h7aCLRdi/VULTA-SKETCHES?node-id=0-1). We chose sketch 2, warning + deposit assistant.
 
 ## 1. Problem and evidence
 
