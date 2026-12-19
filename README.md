@@ -21,8 +21,8 @@ https://github.com/MayElazar/vaulta-deposit-assistant (this repo: PRD, prototype
 
 ## Live prototype
 
-- **On claude.ai (real Claude):** https://claude.ai/artifact/Y2cwSkLnNNpnqgyEum6pSP (open it signed in to claude.ai; it runs on the viewer's own Claude account, no API key).
-- **On GitHub Pages, redesigned V2 scripted demo (works in any browser):** https://mayelazar.github.io/vaulta-deposit-assistant/prototype/vaulta-deposit-assistant-v2-demo.html
+- **Easiest to open, redesigned V2 scripted demo (works in any browser, no sign-in):** https://mayelazar.github.io/vaulta-deposit-assistant/prototype/vaulta-deposit-assistant-v2-demo.html
+- **On claude.ai (real Claude, earlier version of the prototype):** https://claude.ai/artifact/Y2cwSkLnNNpnqgyEum6pSP (open it signed in to claude.ai; it runs on the viewer's own Claude account, no API key).
 - **On GitHub Pages, artifact file as-is:** https://mayelazar.github.io/vaulta-deposit-assistant/prototype/vaulta-deposit-assistant-artifact.html (the AI parts need Claude, so outside claude.ai use the V2 demo link above).
 
 ## Running the files
