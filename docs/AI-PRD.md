@@ -2,6 +2,8 @@
 
 Dec 14, 2026 · @רועי · May Elazar and Roi Nakmias · Depth: Standard
 
+**Project links:** [Video (4 min)](https://youtu.be/xIBY4DwOaok) · [Prototype demo](https://mayelazar.github.io/vaulta-deposit-assistant/prototype/vaulta-deposit-assistant-v2-demo.html) · [Repository](https://github.com/MayElazar/vaulta-deposit-assistant)
+
 ## Prototype guardrails
 
 This PRD specifies a prototype for the course pilot, not a production feature. It is one Claude artifact page with no server and no API key: the page calls Claude itself, on the viewer's own Claude account, as the lecturer approved on 2026-12-16. There are no other external connections.
